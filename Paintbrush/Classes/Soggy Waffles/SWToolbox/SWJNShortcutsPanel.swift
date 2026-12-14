@@ -20,6 +20,7 @@ import Cocoa
             ("Q", "Brush"),
             ("W", "Eraser"),
             ("E", "Zoom"),
+            ("F", "Fill"),
         ]),
         ("Size and colors", [
             ("+  −", "Bigger or smaller size"),

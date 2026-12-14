@@ -23,6 +23,7 @@ import Cocoa
         ToolSpec(title: "Text", image: symbol("textformat")),
         ToolSpec(title: "Eyedropper", image: symbol("eyedropper")),
         ToolSpec(title: "Selection", image: symbol("rectangle.dashed")),
+        ToolSpec(title: "Fill", image: bucketImage(), shortcut: "F"),
     ]
 
     private static let paletteDefaultsKey = "SWJNPaletteColors"
@@ -254,6 +255,47 @@ import Cocoa
             for (x, y) in mist {
                 NSBezierPath(ovalIn: NSRect(x: x, y: y, width: 1.6, height: 1.6)).fill()
             }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    /// SF Symbols has no paint bucket either: a tipped pail pouring a drop.
+    private static func bucketImage() -> NSImage {
+        let image = NSImage(size: NSSize(width: 20, height: 20), flipped: true) { _ in
+            NSColor.black.set()
+
+            NSGraphicsContext.saveGraphicsState()
+            let tilt = NSAffineTransform()
+            tilt.translateX(by: 8.5, yBy: 11)
+            tilt.rotate(byDegrees: -40)
+            tilt.concat()
+
+            // Pail tapering toward the bottom, open at the top
+            let pail = NSBezierPath()
+            pail.move(to: NSPoint(x: -4.5, y: -3))
+            pail.line(to: NSPoint(x: -3.5, y: 5.5))
+            pail.line(to: NSPoint(x: 3.5, y: 5.5))
+            pail.line(to: NSPoint(x: 4.5, y: -3))
+            pail.close()
+            pail.lineWidth = 1.4
+            pail.lineJoinStyle = .round
+            pail.stroke()
+
+            let handle = NSBezierPath()
+            handle.appendArc(withCenter: NSPoint(x: 0, y: -3), radius: 4.5, startAngle: 180, endAngle: 0, clockwise: false)
+            handle.lineWidth = 1.2
+            handle.stroke()
+            NSGraphicsContext.restoreGraphicsState()
+
+            // Paint pouring off the lip
+            let drop = NSBezierPath()
+            drop.move(to: NSPoint(x: 16.5, y: 9))
+            drop.curve(to: NSPoint(x: 18.5, y: 15), controlPoint1: NSPoint(x: 17.5, y: 11), controlPoint2: NSPoint(x: 18.5, y: 13))
+            drop.curve(to: NSPoint(x: 14.5, y: 15), controlPoint1: NSPoint(x: 18.5, y: 17.5), controlPoint2: NSPoint(x: 14.5, y: 17.5))
+            drop.curve(to: NSPoint(x: 16.5, y: 9), controlPoint1: NSPoint(x: 14.5, y: 13), controlPoint2: NSPoint(x: 15.5, y: 11))
+            drop.fill()
             return true
         }
         image.isTemplate = true

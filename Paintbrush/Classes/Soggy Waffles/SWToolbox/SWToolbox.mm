@@ -109,6 +109,7 @@
         [SWJNLineTool class],
         [SWJNTextTool class],
         [SWJNEyedropperTool class],
+        [SWJNFillTool class],
         [SWJNZoomTool class],
         [SWJNSelectionTool class]
     ];

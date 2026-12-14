@@ -583,6 +583,9 @@
 		case 'e': case 'E':
 			[toolboxController changeCurrentToolWithString:@"Zoom"];
 			return YES;
+		case 'f': case 'F':
+			[toolboxController changeCurrentToolWithString:@"Fill"];
+			return YES;
 		case 'm': case 'M':
 			if ([[toolboxController window] isVisible])
 				[toolboxController close];

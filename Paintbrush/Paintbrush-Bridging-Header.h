@@ -5,6 +5,7 @@
 #import "SWDocument.h"
 #import "SWImageDataSource.h"
 #import "SWJNPixelOps.h"
+#import "SWJNFloodFill.h"
 
 #import "SWImageTools.h"
 
