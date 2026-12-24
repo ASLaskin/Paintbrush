@@ -14,6 +14,9 @@ class SWJNTransformBox: SWJNPlacedObject {
         var center: NSPoint
         var scale: CGFloat
         var angle: CGFloat
+        /// Content mirrored inside the box, before it is rotated.
+        var flippedX = false
+        var flippedY = false
     }
 
     /// Unscaled content size in canvas pixels.
@@ -42,7 +45,14 @@ class SWJNTransformBox: SWJNPlacedObject {
         return NSRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
     }
 
-    var isUntransformed: Bool { geometry.scale == 1 && geometry.angle == 0 }
+    /// Unscaled and at a multiple of 90 degrees, so pixels map one to one.
+    var isPixelExact: Bool { geometry.scale == 1 && quarterTurns != nil }
+
+    /// The angle as a whole number of 90 degree turns, or nil when it is not one.
+    private var quarterTurns: Int? {
+        let turns = (geometry.angle / (.pi / 2)).rounded()
+        return abs(geometry.angle - turns * .pi / 2) < 1e-6 ? Int(turns) : nil
+    }
 
     /// True while a handle is being dragged, so drawing can favor speed.
     var isInteracting = false
@@ -74,7 +84,8 @@ class SWJNTransformBox: SWJNPlacedObject {
         let transform = NSAffineTransform()
         transform.translateX(by: geometry.center.x, yBy: geometry.center.y)
         transform.rotate(byRadians: geometry.angle)
-        transform.scaleX(by: geometry.scale, yBy: -geometry.scale)
+        transform.scaleX(by: geometry.flippedX ? -geometry.scale : geometry.scale,
+                         yBy: geometry.flippedY ? geometry.scale : -geometry.scale)
         transform.concat()
         drawContent()
 
@@ -142,5 +153,28 @@ class SWJNTransformBox: SWJNPlacedObject {
     /// Moves the box by whole pixels (arrow keys).
     func nudge(by offset: NSPoint) {
         geometry.center = geometry.center + offset
+    }
+
+    /// Mirroring a rotated box also reverses the direction it leans in.
+    func flip(horizontally: Bool) {
+        if horizontally { geometry.flippedX.toggle() } else { geometry.flippedY.toggle() }
+        geometry.angle = -geometry.angle
+    }
+
+    func rotateQuarterTurn(clockwise: Bool) {
+        geometry.angle += clockwise ? .pi / 2 : -.pi / 2
+        guard let turns = quarterTurns else { return }
+        // Drop rounding errors, so four turns are exactly none
+        geometry.angle = CGFloat(turns % 4) * .pi / 2
+        guard isPixelExact else { return }
+
+        // An odd by even box lands half a pixel off when turned. Round one way
+        // going sideways and the other coming back, so turning never drifts.
+        let sideways = turns % 2 != 0
+        let halfWidth = (sideways ? contentSize.height : contentSize.width) / 2
+        let halfHeight = (sideways ? contentSize.width : contentSize.height) / 2
+        let rule: FloatingPointRoundingRule = sideways ? .down : .up
+        geometry.center = NSPoint(x: (geometry.center.x - halfWidth).rounded(rule) + halfWidth,
+                                  y: (geometry.center.y - halfHeight).rounded(rule) + halfHeight)
     }
 }

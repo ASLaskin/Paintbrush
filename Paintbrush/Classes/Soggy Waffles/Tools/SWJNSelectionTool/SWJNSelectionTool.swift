@@ -5,7 +5,8 @@
 //  Drag a box to select. The selected pixels lift off the canvas (leaving the
 //  background color behind) and stay editable like placed text: drag to move,
 //  corner squares to resize, the square above to rotate, arrow keys to nudge.
-//  Pasted and dropped images arrive the same way. Click away, press Return or
+//  Pasted and dropped images arrive the same way. The Image menu flips it or
+//  turns it by 90 degrees. Click away, press Return or
 //  switch tools to drop it; Delete throws it away.
 //
 
@@ -201,7 +202,7 @@ final class SWJNPlacedImage: SWJNTransformBox {
         guard let context = NSGraphicsContext.current else { return }
         let rect = NSRect(x: -contentSize.width / 2, y: -contentSize.height / 2,
                           width: contentSize.width, height: contentSize.height)
-        context.shouldAntialias = !isUntransformed
+        context.shouldAntialias = !isPixelExact
 
         let scale = geometry.scale
         guard scale < 1 else {

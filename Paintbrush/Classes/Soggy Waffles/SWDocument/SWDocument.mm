@@ -602,6 +602,16 @@ static BOOL kSWDocumentWillShowSheet = YES;
 }
 
 
+// The current tool, when it has something placed that can still be edited
+- (SWJNPlacementTool *)activePlacement
+{
+	SWJNTool *tool = [toolbox currentTool];
+	if ([tool isKindOfClass:[SWJNPlacementTool class]] && [(SWJNPlacementTool *)tool hasPlaced])
+		return (SWJNPlacementTool *)tool;
+	return nil;
+}
+
+
 // Makes the Selection tool current and hands it this document's bitmaps
 - (SWJNSelectionTool *)switchToSelection
 {
@@ -724,6 +734,11 @@ static BOOL kSWDocumentWillShowSheet = YES;
 	{
 		return [self activeSelection] != nil;
 	} 
+	else if ((action == @selector(rotateLeft:)) || 
+			 (action == @selector(rotateRight:))) 
+	{
+		return [self activePlacement] != nil;
+	}
 	else if (action == @selector(paste:)) 
 	{
 		return [SWJNImageImport canReadFrom:[NSPasteboard generalPasteboard]];
@@ -757,6 +772,14 @@ static BOOL kSWDocumentWillShowSheet = YES;
 
 - (IBAction)flipHorizontal:(id)sender
 {
+	// A pasted image, selection, text or line flips by itself
+	SWJNPlacementTool *placement = [self activePlacement];
+	if (placement)
+	{
+		[placement flipPlacedWithHorizontally:YES];
+		return;
+	}
+
 	if ([[super windowForSheet] isKeyWindow])
 	{
 		[self handleUndoWithImageData:nil frame:NSZeroRect];
@@ -769,6 +792,14 @@ static BOOL kSWDocumentWillShowSheet = YES;
 
 - (IBAction)flipVertical:(id)sender
 {
+	// A pasted image, selection, text or line flips by itself
+	SWJNPlacementTool *placement = [self activePlacement];
+	if (placement)
+	{
+		[placement flipPlacedWithHorizontally:NO];
+		return;
+	}
+
 	if ([[super windowForSheet] isKeyWindow]) 
 	{
 		[self handleUndoWithImageData:nil frame:NSZeroRect];
@@ -776,6 +807,19 @@ static BOOL kSWDocumentWillShowSheet = YES;
 		[SWImageTools flipImageVertical:image];
 		[paintView setNeedsDisplay:YES];
 	}
+}
+
+
+// Turns the placed item by 90 degrees
+- (IBAction)rotateLeft:(id)sender
+{
+	[[self activePlacement] rotatePlacedWithClockwise:NO];
+}
+
+
+- (IBAction)rotateRight:(id)sender
+{
+	[[self activePlacement] rotatePlacedWithClockwise:YES];
 }
 
 

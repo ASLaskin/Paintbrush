@@ -71,6 +71,8 @@
 // Methods called by menu items
 - (IBAction)flipHorizontal:(id)sender;
 - (IBAction)flipVertical:(id)sender;
+- (IBAction)rotateLeft:(id)sender;
+- (IBAction)rotateRight:(id)sender;
 - (IBAction)cut:(id)sender;
 - (IBAction)copy:(id)sender;
 - (IBAction)paste:(id)sender;

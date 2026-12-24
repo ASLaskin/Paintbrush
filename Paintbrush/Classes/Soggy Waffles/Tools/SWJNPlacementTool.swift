@@ -29,6 +29,10 @@ protocol SWJNPlacedObject: AnyObject {
     func drag(_ handle: SWJNPlacementHandle, from start: NSPoint, to point: NSPoint, original: Any, snap: Bool)
     /// Moves the object by `offset` (arrow keys).
     func nudge(by offset: NSPoint)
+    /// Mirrors the object in place, as seen on screen.
+    func flip(horizontally: Bool)
+    /// Turns the object by 90 degrees around its center.
+    func rotateQuarterTurn(clockwise: Bool)
 }
 
 enum SWJNPlacementHandle: Equatable {
@@ -45,6 +49,9 @@ enum SWJNPlacementHandle: Equatable {
     /// True while the current mouse press edits the placed object rather than
     /// creating something new.
     var isEditingPlaced: Bool { activeDrag != nil }
+
+    /// True while something placed can still be edited.
+    var hasPlaced: Bool { placed != nil }
 
     // MARK: Subclass hooks
 
@@ -162,6 +169,20 @@ enum SWJNPlacementHandle: Equatable {
         placed.nudge(by: NSPoint(x: dx, y: dy))
         renderPlaced()
         return true
+    }
+
+    /// Mirrors the placed object (Image > Flip).
+    func flipPlaced(horizontally: Bool) {
+        guard let placed, activeDrag == nil else { return }
+        placed.flip(horizontally: horizontally)
+        renderPlaced()
+    }
+
+    /// Turns the placed object by 90 degrees (Image > Rotate).
+    func rotatePlaced(clockwise: Bool) {
+        guard let placed, activeDrag == nil else { return }
+        placed.rotateQuarterTurn(clockwise: clockwise)
+        renderPlaced()
     }
 
     override func finalise() {

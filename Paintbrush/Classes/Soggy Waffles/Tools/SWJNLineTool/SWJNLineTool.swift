@@ -115,6 +115,19 @@ final class SWJNPlacedLine: SWJNPlacedObject {
         end = end + offset
     }
 
+    func flip(horizontally: Bool) {
+        (start, end) = horizontally
+            ? (NSPoint(x: end.x, y: start.y), NSPoint(x: start.x, y: end.y))
+            : (NSPoint(x: start.x, y: end.y), NSPoint(x: end.x, y: start.y))
+    }
+
+    func rotateQuarterTurn(clockwise: Bool) {
+        let middle = NSPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2)
+        let angle: CGFloat = clockwise ? .pi / 2 : -.pi / 2
+        start = middle + (start - middle).rotated(by: angle)
+        end = middle + (end - middle).rotated(by: angle)
+    }
+
     private func distanceToSegment(_ p: NSPoint) -> CGFloat {
         let segment = end - start
         let lengthSquared = segment.x * segment.x + segment.y * segment.y

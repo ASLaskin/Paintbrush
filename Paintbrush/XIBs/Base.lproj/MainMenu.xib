@@ -307,6 +307,16 @@
                                     <action selector="flipVertical:" target="-1" id="490"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Rotate Left" keyEquivalent="l" id="SWJ-Rl-itm">
+                                <connections>
+                                    <action selector="rotateLeft:" target="-1" id="SWJ-Rl-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Rotate Right" keyEquivalent="r" id="SWJ-Rr-itm">
+                                <connections>
+                                    <action selector="rotateRight:" target="-1" id="SWJ-Rr-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="493"/>
                             <menuItem title="Invert Colors" keyEquivalent="I" id="564">
                                 <connections>
