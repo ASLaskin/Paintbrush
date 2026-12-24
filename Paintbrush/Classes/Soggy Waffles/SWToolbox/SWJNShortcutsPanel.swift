@@ -168,7 +168,8 @@ import Cocoa
             let name = item.title.replacingOccurrences(of: "…", with: "").replacingOccurrences(of: "...", with: "")
             return (Self.format(item), name)
         }
-        return rows.isEmpty ? nil : (title, rows)
+        guard !rows.isEmpty else { return nil }
+        return (title, rows)
     }
 
     /// "⇧⌘E" style text for a menu item's shortcut.
